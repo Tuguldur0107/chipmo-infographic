@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHIPMO — RFID бүтээгдэхүүний инфографик</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #3B9EFF;
+            --cyan-dim: rgba(59,158,255,0.22);
+            --cyan-glow: rgba(59,158,255,0.4);
+            --grid: rgba(59,158,255,0.06);
+            --line: rgba(59,158,255,0.35);
+            --bg: #080C14;
+            --surface: #0C1220;
+            --white: rgba(255,255,255,0.9);
+            --white-dim: rgba(255,255,255,0.55);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'JetBrains Mono', 'Inter', monospace;
+            background: var(--bg);
+            color: var(--cyan);
+            display:flex; justify-content:center; align-items:center;
+            min-height:100vh; padding:20px;
+        }
+        .wrapper {
+            max-width:440px; width:100%;
+        }
+        h2 {
+            font-size:10px; letter-spacing:4px; text-transform:uppercase;
+            text-align:center; margin-bottom:16px; opacity:0.6;
+            font-weight:400; color:var(--white-dim);
+        }
+        .scene {
+            position:relative;
+            width:100%;
+            border:1px solid var(--line);
+            border-radius:4px;
+            background:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size:30px 30px;
+            overflow:hidden;
+        }
+        /* Zone dividers */
+        .zone-line {
+            position:absolute; left:0; right:0;
+            height:1px; background:var(--line);
+        }
+        .zone-label {
+            position:absolute; right:8px;
+            font-size:8px; letter-spacing:2px; opacity:0.5;
+            text-transform:uppercase;
+        }
+
+        /* ══ SHELVES (top zone) ══ */
+        .shelf {
+            position:absolute;
+            height:1px; background:var(--line);
+        }
+        .shelf-item {
+            position:relative; bottom:0;
+            border:1px solid rgba(59,158,255,0.2);
+            border-bottom:none;
+            border-radius:1px 1px 0 0;
+            align-self:flex-end;
+        }
+        .shelf-item::before {
+            content:'';
+            position:absolute;
+            left:20%; right:20%;
+            top:45%;
+            height:1px;
+            background:rgba(59,158,255,0.15);
+        }
+
+        /* ══ CLOTHING RACKS ══ */
+        .rack {
+            position:absolute;
+            display:flex; flex-direction:column; align-items:center;
+        }
+        .rack-bar { width:90px; height:1px; background:var(--line); }
+        .rack-legs {
+            display:flex; justify-content:space-between; width:78px;
+        }
+        .rack-leg { width:1px; height:24px; background:rgba(59,158,255,0.2); }
+        .rack-items {
+            position:absolute; top:2px;
+            display:flex; gap:2px;
+        }
+        .rack-item {
+            width:10px; height:18px;
+            border:1px solid rgba(59,158,255,0.18);
+            border-radius:0 0 3px 3px;
+            border-top:none;
+            position:relative;
+        }
+        .rack-item::before {
+            content:'';
+            position:absolute;
+            top:-3px; left:50%;
+            transform:translateX(-50%);
+            width:4px; height:3px;
+            border:1px solid rgba(59,158,255,0.18);
+            border-bottom:none;
+            border-radius:2px 2px 0 0;
+        }
+
+        /* ══ PERSON (outline) ══ */
+        .person {
+            position:absolute; display:flex; flex-direction:column; align-items:center;
+        }
+        .p-head {
+            width:10px; height:10px; border-radius:50%;
+            border:1px solid var(--line);
+        }
+        .p-body {
+            width:12px; height:16px; margin-top:1px;
+            border:1px solid var(--line);
+            border-radius:3px 3px 1px 1px;
+        }
+        .p-legs { display:flex; gap:2px; margin-top:1px; }
+        .p-leg {
+            width:3px; height:8px;
+            border:1px solid rgba(59,158,255,0.12);
+            border-radius:0 0 1px 1px;
+        }
+
+        /* ══ HANDHELD DEVICE ══ */
+        .handheld {
+            position:absolute;
+            width:8px; height:18px;
+            border:1.5px solid var(--cyan-glow);
+            border-radius:2px;
+        }
+        .handheld::before {
+            content:''; position:absolute;
+            top:2px; left:1px; width:4px; height:4px;
+            background:var(--cyan); border-radius:1px;
+            animation:blink 1.5s ease-in-out infinite;
+        }
+        .handheld::after {
+            content:''; position:absolute;
+            top:-4px; left:2px; width:2px; height:4px;
+            background:var(--cyan-glow); border-radius:1px 1px 0 0;
+        }
+
+        /* ══ RF CONE (135°) ══ */
+        .rf-cone {
+            position:absolute; pointer-events:none;
+            clip-path: polygon(100% 50%, 79% 0%, 0% 0%, 0% 100%, 79% 100%);
+        }
+        .rf-cone::before {
+            content:'';
+            position:absolute;
+            inset:0;
+            background:radial-gradient(ellipse at right center, rgba(167,139,250,0.12) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        .rf-arc {
+            position:absolute;
+            border:2px solid #A78BFA;
+            border-radius:50%;
+            right:0; top:50%;
+            transform:translate(50%,-50%);
+            animation:arcGrow 3.5s ease-out infinite;
+        }
+        .rf-arc:nth-child(1) { animation-delay:0s; }
+        .rf-arc:nth-child(2) { animation-delay:0.7s; }
+        .rf-arc:nth-child(3) { animation-delay:1.4s; }
+        .rf-arc:nth-child(4) { animation-delay:2.1s; }
+        .rf-arc:nth-child(5) { animation-delay:2.8s; }
+        @keyframes arcGrow {
+            0% { width:4px; height:4px; opacity:0.8; }
+            100% { width:320px; height:320px; opacity:0; }
+        }
+
+        /* ══ CHECKOUT ══ */
+        .checkout {
+            position:absolute;
+            width:120px; height:50px;
+            border:1px solid var(--line);
+            border-radius:3px;
+        }
+        .checkout-screen {
+            position:absolute; top:4px; left:4px;
+            width:24px; height:14px;
+            border:1px solid var(--cyan-glow);
+            border-radius:1px;
+        }
+        .checkout-screen::after {
+            content:''; position:absolute;
+            top:3px; left:3px; width:10px; height:3px;
+            background:var(--cyan); border-radius:1px;
+            animation:blink 2s ease-in-out infinite;
+        }
+        .checkout-pad {
+            position:absolute; top:6px; right:8px;
+            width:28px; height:16px;
+            border:1px dashed var(--cyan-glow);
+            border-radius:2px;
+        }
+        /* Items on checkout pad */
+        .ck-item {
+            position:absolute;
+            border:1px solid rgba(59,158,255,0.25);
+            border-radius:1px;
+        }
+        /* Checkout circular waves */
+        .ck-wave {
+            position:absolute; border:1.5px solid #A78BFA;
+            border-radius:50%;
+            top:50%; left:50%; transform:translate(-50%,-50%);
+            animation:ckPulse 2.5s ease-out infinite;
+        }
+        .ck-wave:nth-child(1) { animation-delay:0s; }
+        .ck-wave:nth-child(2) { animation-delay:0.8s; }
+        .ck-wave:nth-child(3) { animation-delay:1.6s; }
+        .ck-wave:nth-child(4) { animation-delay:2.0s; }
+        @keyframes ckPulse {
+            0% { width:4px; height:4px; opacity:0.7; }
+            100% { width:70px; height:70px; opacity:0; }
+        }
+
+        /* ══ EAS GATE ══ */
+        .eas-group { position:absolute; }
+        .eas-panel {
+            position:absolute; bottom:0;
+            width:10px; height:50px;
+            border:1px solid var(--line);
+            border-radius:2px 2px 0 0;
+        }
+        .eas-panel.left { left:0; }
+        .eas-panel.right { right:0; }
+        .eas-led {
+            position:absolute; top:3px; left:50%; transform:translateX(-50%);
+            width:4px; height:4px; border-radius:50%;
+            background:var(--cyan);
+            box-shadow:0 0 6px var(--cyan-glow);
+            animation:blink 2s ease-in-out infinite;
+        }
+        .eas-panel.alert .eas-led {
+            background:#EF4444;
+            box-shadow:0 0 8px rgba(239,68,68,0.6);
+            animation:alertBlink 0.4s ease-in-out infinite;
+        }
+        /* RF beams between gates */
+        .eas-beams {
+            position:absolute; bottom:0; left:10px; right:10px;
+            height:50px; overflow:hidden; pointer-events:none;
+        }
+        .eas-beam {
+            position:absolute; left:0; right:0;
+            height:1px; background:var(--cyan);
+            animation:sweep 2.5s ease-in-out infinite; opacity:0;
+        }
+        .eas-beam:nth-child(1) { animation-delay:0s; }
+        .eas-beam:nth-child(2) { animation-delay:0.6s; }
+        .eas-beam:nth-child(3) { animation-delay:1.2s; }
+        @keyframes sweep {
+            0% { bottom:-1px; opacity:0; }
+            10% { opacity:0.6; }
+            90% { opacity:0.6; }
+            100% { bottom:100%; opacity:0; }
+        }
+        .eas-group.alerting .eas-beam {
+            background:#EF4444;
+        }
+
+        /* ══ LABELS ══ */
+        .label {
+            position:absolute;
+            font-size:8px; letter-spacing:1px;
+            padding:3px 8px;
+            border:1px solid var(--line);
+            border-radius:2px;
+            background:rgba(8,12,20,0.9);
+            white-space:nowrap;
+            z-index:10;
+        }
+        .label .dot {
+            display:inline-block;
+            width:4px; height:4px; border-radius:50%;
+            background:var(--cyan);
+            box-shadow:0 0 4px var(--cyan-glow);
+            margin-right:4px; vertical-align:middle;
+        }
+        .label.alert-label .dot {
+            background:#EF4444;
+            box-shadow:0 0 4px rgba(239,68,68,0.4);
+        }
+
+        .status-tag {
+            position:absolute;
+            font-size:7px; letter-spacing:1px;
+            padding:2px 6px;
+            border-radius:2px;
+            background:rgba(59,158,255,0.1);
+            border:1px solid rgba(59,158,255,0.2);
+            z-index:10;
+        }
+        .status-tag.alert {
+            background:rgba(239,68,68,0.1);
+            border-color:rgba(239,68,68,0.2);
+            color:#EF4444;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity:1; }
+            50% { opacity:0.3; }
+        }
+        @keyframes alertBlink {
+            0%,100% { opacity:1; }
+            50% { opacity:0.2; }
+        }
+
+        /* ══ SIREN ══ */
+        .siren {
+            position:absolute;
+            width:12px; height:12px;
+            border-radius:50%;
+            background:#EF4444;
+            box-shadow:0 0 6px rgba(239,68,68,0.4);
+            opacity:0;
+            z-index:12;
+            transition:opacity 0.3s;
+        }
+        .siren.active {
+            opacity:1;
+            animation:sirenPulse 0.5s ease-in-out infinite;
+        }
+        @keyframes sirenPulse {
+            0%,100% {
+                box-shadow:0 0 6px rgba(239,68,68,0.4);
+                transform:scale(1);
+            }
+            50% {
+                box-shadow:0 0 20px rgba(239,68,68,0.8), 0 0 40px rgba(239,68,68,0.3);
+                transform:scale(1.3);
+            }
+        }
+        .siren-ring {
+            position:absolute;
+            width:12px; height:12px;
+            border-radius:50%;
+            border:1px solid rgba(239,68,68,0.6);
+            top:0; left:0;
+            opacity:0;
+            pointer-events:none;
+        }
+        .siren.active .siren-ring {
+            animation:sirenRing 1s ease-out infinite;
+        }
+        .siren.active .siren-ring:nth-child(2) {
+            animation-delay:0.3s;
+        }
+        @keyframes sirenRing {
+            0% { width:12px; height:12px; top:0; left:0; opacity:0.7; }
+            100% { width:36px; height:36px; top:-12px; left:-12px; opacity:0; }
+        }
+
+        /* Walking animation */
+        .walking { animation:walkAnim 6.5s ease-in-out infinite; }
+        @keyframes walkAnim {
+            0%,100% { transform:translateX(0); }
+            50% { transform:translateX(12px); }
+        }
+
+        /* ══ ANNOTATIONS ══ */
+        .annotation {
+            position:absolute;
+            font-size:7px;
+            letter-spacing:0.5px;
+            color: rgba(255,255,255,0.45);
+            white-space:nowrap;
+            z-index:10;
+        }
+
+        /* ══ FIXED READER + ANTENNA ══ */
+        .fixed-reader {
+            position:absolute;
+            width:24px; height:16px;
+            border:1.5px solid var(--line);
+            border-radius:2px;
+        }
+        .fixed-reader .fr-screen {
+            position:absolute; top:2px; left:2px;
+            width:10px; height:5px;
+            border:1px solid var(--cyan-glow);
+            border-radius:1px;
+        }
+        .fixed-reader .fr-led {
+            position:absolute; top:3px; right:3px;
+            width:3px; height:3px; border-radius:50%;
+            background:var(--cyan);
+            box-shadow:0 0 4px var(--cyan-glow);
+            animation:blink 2s ease-in-out infinite;
+        }
+        .antenna-box {
+            position:absolute;
+            width:14px; height:14px;
+            border:1.5px solid var(--line);
+            border-radius:2px;
+        }
+        .antenna-box::after {
+            content:'';position:absolute;
+            top:50%;left:50%;transform:translate(-50%,-50%);
+            width:5px;height:5px;border:1px solid var(--cyan-glow);
+            border-radius:50%;
+        }
+        .cable-svg {
+            position:absolute; top:0; left:0;
+            width:100%; height:100%;
+            pointer-events:none; z-index:3;
+        }
+        .cable-svg line {
+            stroke: var(--cyan-dim);
+            stroke-width:2;
+            stroke-dasharray:4 3;
+            animation:cableDash 3s linear infinite;
+        }
+        @keyframes cableDash {
+            to { stroke-dashoffset:-21; }
+        }
+
+        /* ══ WAREHOUSE ══ */
+        .wh-scene {
+            position:relative;
+            width:100%; height:380px;
+            border:1px solid var(--line);
+            border-radius:4px;
+            margin-top:16px;
+            background:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size:30px 30px;
+            overflow:hidden;
+        }
+        .wh-title {
+            position:absolute; top:6px; left:50%;
+            transform:translateX(-50%);
+            font-size:8px; letter-spacing:3px; opacity:0.6;
+            text-transform:uppercase; color:var(--white-dim);
+        }
+        .wh-shelf-unit {
+            position:absolute;
+            border:1px solid rgba(59,158,255,0.18);
+            border-radius:2px;
+        }
+        .wh-shelf-bar {
+            position:absolute; left:0; right:0;
+            height:1px; background:var(--line);
+        }
+        .wh-box {
+            position:absolute;
+            border:1px solid rgba(59,158,255,0.15);
+            border-radius:1px;
+        }
+        /* RF cone pointing LEFT (mirrored) */
+        .rf-cone-left {
+            position:absolute; pointer-events:none;
+            clip-path: polygon(0% 50%, 21% 0%, 100% 0%, 100% 100%, 21% 100%);
+        }
+        .rf-cone-left::before {
+            content:'';
+            position:absolute; inset:0;
+            background:radial-gradient(ellipse at left center, rgba(167,139,250,0.12) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        /* RF cone pointing DOWN */
+        .rf-cone-down {
+            position:absolute; pointer-events:none;
+            clip-path: polygon(50% 0%, 0% 21%, 0% 100%, 100% 100%, 100% 21%);
+        }
+        .rf-cone-down::before {
+            content:'';
+            position:absolute; inset:0;
+            background:radial-gradient(ellipse at center top, rgba(167,139,250,0.12) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        /* RF cone pointing UP */
+        .rf-cone-up {
+            position:absolute; pointer-events:none;
+            clip-path: polygon(50% 100%, 0% 79%, 0% 0%, 100% 0%, 100% 79%);
+        }
+        .rf-cone-up::before {
+            content:'';
+            position:absolute; inset:0;
+            background:radial-gradient(ellipse at center bottom, rgba(167,139,250,0.12) 0%, transparent 70%);
+            pointer-events:none;
+        }
+        /* ══ COUNTER display ══ */
+        .rf-counter {
+            position:absolute;
+            font-size:11px;
+            font-weight:600;
+            color:var(--cyan);
+            background:rgba(8,12,20,0.85);
+            border:1px solid var(--cyan-glow);
+            border-radius:3px;
+            padding:2px 6px;
+            z-index:12;
+            font-family:'JetBrains Mono', monospace;
+            text-shadow:0 0 6px var(--cyan-glow);
+            white-space:nowrap;
+        }
+        /* ══ MOVING GOODS ══ */
+        .goods-group {
+            position:absolute;
+            transition:left 3.5s ease-in-out, opacity 0.5s;
+        }
+        .goods-group .wh-box {
+            position:absolute;
+        }
+        /* ══ SECTION HEADERS ══ */
+        .section-header:first-of-type {
+            margin-top:0;
+        }
+        .section-header {
+            margin-top:20px;
+            margin-bottom:8px;
+            padding:8px 12px;
+            border-left:3px solid var(--cyan);
+            background:rgba(59,158,255,0.04);
+            border-radius:0 4px 4px 0;
+        }
+        .section-header h3 {
+            font-size:11px;
+            letter-spacing:3px;
+            text-transform:uppercase;
+            font-weight:600;
+            margin-bottom:3px;
+            color:var(--white);
+        }
+        .section-header p {
+            font-size:8px;
+            opacity:0.6;
+            letter-spacing:0.5px;
+            line-height:1.4;
+            color:var(--white-dim);
+        }
+        /* ══ PARTNERS ══ */
+        .partners-section {
+            margin-top:24px;
+            padding:16px 12px;
+            border:1px solid var(--line);
+            border-radius:4px;
+            background:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size:30px 30px;
+        }
+        .partners-title {
+            font-size:10px; letter-spacing:3px; text-transform:uppercase;
+            font-weight:600; text-align:center; margin-bottom:4px;
+            color:var(--white);
+        }
+        .partners-subtitle {
+            font-size:7px; opacity:0.55; text-align:center;
+            letter-spacing:0.5px; line-height:1.5; margin-bottom:14px;
+            color:var(--white-dim);
+        }
+        .partners-grid {
+            display:grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap:8px;
+        }
+        .partner-card {
+            border:1px solid rgba(59,158,255,0.15);
+            border-radius:4px;
+            padding:10px 6px 8px;
+            text-align:center;
+            background:rgba(59,158,255,0.02);
+            transition:border-color 0.3s;
+        }
+        .partner-card:hover {
+            border-color:rgba(59,158,255,0.4);
+        }
+        .partner-card .pc-name {
+            font-size:9px; font-weight:600;
+            letter-spacing:1px; margin-bottom:3px;
+            color:var(--white);
+        }
+        .partner-card .pc-desc {
+            font-size:6px; opacity:0.55;
+            letter-spacing:0.3px; line-height:1.4;
+            color:var(--white-dim);
+        }
+        .partner-card .pc-icon {
+            font-size:16px; margin-bottom:6px;
+            opacity:0.6;
+        }
+        .partners-grid .partner-card:nth-child(4),
+        .partners-grid .partner-card:nth-child(5) {
+            grid-column: span 1;
+        }
+        .partners-bottom-row {
+            display:grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap:8px;
+            margin-top:8px;
+        }
+        .partners-cta {
+            margin-top:14px;
+            text-align:center;
+            font-size:7px;
+            opacity:0.6;
+            letter-spacing:0.5px;
+            line-height:1.5;
+            padding:8px;
+            border-top:1px solid rgba(59,158,255,0.1);
+            color:var(--white-dim);
+        }
+        .partners-cta span {
+            color:var(--white);
+            font-weight:600;
+        }
+        /* ══ FOOTER / CONTACT ══ */
+        .contact-footer {
+            margin-top:24px;
+            padding:14px 12px 12px;
+            border:1px solid var(--line);
+            border-radius:4px;
+            background:rgba(59,158,255,0.02);
+            text-align:center;
+        }
+        .contact-footer .cf-title {
+            font-size:9px; letter-spacing:2px; text-transform:uppercase;
+            font-weight:600; margin-bottom:10px; color:var(--white);
+        }
+        .contact-footer .cf-grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:6px;
+            margin-bottom:10px;
+        }
+        .contact-footer .cf-item {
+            padding:6px 4px;
+            border:1px solid rgba(59,158,255,0.1);
+            border-radius:3px;
+        }
+        .contact-footer .cf-label {
+            font-size:6px; opacity:0.5; letter-spacing:1px;
+            text-transform:uppercase; margin-bottom:2px;
+            color:var(--white-dim);
+        }
+        .contact-footer .cf-value {
+            font-size:8px; font-weight:500; color:var(--white);
+        }
+        .contact-footer .cf-value a {
+            color:var(--cyan); text-decoration:none;
+        }
+        .contact-footer .cf-links {
+            display:flex;
+            justify-content:center;
+            gap:12px;
+            margin-bottom:10px;
+        }
+        .contact-footer .cf-link {
+            font-size:7px;
+            padding:4px 10px;
+            border:1px solid rgba(59,158,255,0.2);
+            border-radius:3px;
+            color:var(--cyan);
+            text-decoration:none;
+            letter-spacing:0.5px;
+            transition:border-color 0.3s, background 0.3s;
+        }
+        .contact-footer .cf-link:hover {
+            border-color:var(--cyan);
+            background:rgba(59,158,255,0.08);
+        }
+        .contact-footer .cf-copy {
+            font-size:6px; opacity:0.3;
+            letter-spacing:0.5px; margin-top:8px;
+        }
+        /* ══ FLOWING ARROWS ══ */
+        @keyframes flowArrow {
+            0% { left:-12px; opacity:0; }
+            10% { opacity:0.5; }
+            90% { opacity:0.5; }
+            100% { left:100%; opacity:0; }
+        }
+        .flow-arrow {
+            position:absolute;
+            font-size:12px;
+            color:var(--cyan);
+            text-shadow:0 0 4px var(--cyan-glow);
+            animation:flowArrow 2s linear infinite;
+        }
+
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div style="text-align:center; margin-bottom:10px;">
+        <img src="logo-horizontal.png" alt="Chipmo" style="height:28px; opacity:0.85;">
+    </div>
+    <h2>RFID бүтээгдэхүүний инфографик</h2>
+    <div style="text-align:center; margin-bottom:20px; padding:10px 16px; border:1px solid rgba(59,158,255,0.12); border-radius:6px; background:rgba(59,158,255,0.02);">
+        <p style="font-size:8.5px; line-height:1.8; letter-spacing:0.3px; font-family:'Inter',sans-serif; color:rgba(255,255,255,0.6);">
+            <span style="color:rgba(255,255,255,0.85); font-weight:600; font-size:9px;">RFID</span> технологи нь баркодыг нэг нэгээр сканердах шаардлагагүйгээр<br>
+            барааг <span style="color:rgba(255,255,255,0.85); font-weight:600;">алсаас, олноор нь, шууд</span> таниж уншдаг.
+        </p>
+        <div style="width:40px; height:1px; background:rgba(255,255,255,0.1); margin:8px auto;"></div>
+        <p style="font-size:7.5px; line-height:1.7; letter-spacing:0.3px; font-family:'Inter',sans-serif; color:rgba(255,255,255,0.45);">
+            Chipmo нь RFID tag, гар уншигч, суурин уншигч, дохиоллын төхөөрөмж<br>
+            нийлүүлж, таньд тохирсон шийдлийг боловсруулдаг.
+        </p>
+        <div style="width:40px; height:1px; background:rgba(255,255,255,0.1); margin:8px auto;"></div>
+        <p style="font-size:7px; line-height:1.6; letter-spacing:0.3px; font-family:'Inter',sans-serif; color:rgba(255,255,255,0.35);">
+            Доорх инфографик нь дэлгүүр, агуулах доторх бүх төхөөрөмж хэрхэн ажилладгийг<br>
+            бараа тоолох &middot; борлуулах &middot; хамгаалах &middot; зөөвөрлөх бүх үе шатаар харуулна.
+        </p>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 1: ТАВИУР ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Тавиур</h3>
+        <p>RFID гар уншигч төхөөрөмжөөр барааг нэг нэгээр биш, бөөнд нь уншиж тоолно. Тооллогын нэгтгэл хялбар, хурдан.</p>
+    </div>
+    <div class="scene" style="height:140px;">
+        <div class="shelf" style="top:38px; left:16px; width:370px;"></div>
+        <div class="shelf" style="top:72px; left:16px; width:370px;"></div>
+        <div class="shelf" style="top:106px; left:16px; width:370px;"></div>
+        <!-- Shelf items row 1 -->
+        <div style="position:absolute; top:16px; left:20px; height:22px; display:flex; gap:2px; align-items:flex-end;">
+            <div class="shelf-item" style="width:24px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:16px;"></div>
+            <div class="shelf-item" style="width:22px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:18px;"></div>
+            <div class="shelf-item" style="width:26px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:14px;"></div>
+            <div class="shelf-item" style="width:22px; height:20px;"></div>
+            <div class="shelf-item" style="width:20px; height:22px;"></div>
+            <div class="shelf-item" style="width:24px; height:16px;"></div>
+            <div class="shelf-item" style="width:18px; height:22px;"></div>
+            <div class="shelf-item" style="width:22px; height:18px;"></div>
+            <div class="shelf-item" style="width:26px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:14px;"></div>
+            <div class="shelf-item" style="width:20px; height:20px;"></div>
+            <div class="shelf-item" style="width:24px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:16px;"></div>
+        </div>
+        <!-- Shelf items row 2 -->
+        <div style="position:absolute; top:50px; left:20px; height:22px; display:flex; gap:2px; align-items:flex-end;">
+            <div class="shelf-item" style="width:20px; height:16px;"></div>
+            <div class="shelf-item" style="width:24px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:18px;"></div>
+            <div class="shelf-item" style="width:26px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:14px;"></div>
+            <div class="shelf-item" style="width:22px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:18px;"></div>
+            <div class="shelf-item" style="width:24px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:16px;"></div>
+            <div class="shelf-item" style="width:22px; height:20px;"></div>
+            <div class="shelf-item" style="width:18px; height:22px;"></div>
+            <div class="shelf-item" style="width:26px; height:18px;"></div>
+            <div class="shelf-item" style="width:20px; height:14px;"></div>
+            <div class="shelf-item" style="width:22px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:16px;"></div>
+            <div class="shelf-item" style="width:24px; height:20px;"></div>
+        </div>
+        <!-- Shelf items row 3 -->
+        <div style="position:absolute; top:84px; left:20px; height:22px; display:flex; gap:2px; align-items:flex-end;">
+            <div class="shelf-item" style="width:22px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:18px;"></div>
+            <div class="shelf-item" style="width:18px; height:14px;"></div>
+            <div class="shelf-item" style="width:24px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:16px;"></div>
+            <div class="shelf-item" style="width:26px; height:22px;"></div>
+            <div class="shelf-item" style="width:18px; height:18px;"></div>
+            <div class="shelf-item" style="width:22px; height:14px;"></div>
+            <div class="shelf-item" style="width:20px; height:22px;"></div>
+            <div class="shelf-item" style="width:24px; height:16px;"></div>
+            <div class="shelf-item" style="width:18px; height:20px;"></div>
+            <div class="shelf-item" style="width:26px; height:22px;"></div>
+            <div class="shelf-item" style="width:20px; height:14px;"></div>
+            <div class="shelf-item" style="width:22px; height:18px;"></div>
+            <div class="shelf-item" style="width:18px; height:22px;"></div>
+            <div class="shelf-item" style="width:24px; height:16px;"></div>
+        </div>
+
+        <!-- Staff 1 + handheld scanning shelves -->
+        <div class="person" style="top:88px; right:36px;">
+            <div class="p-head"></div><div class="p-body"></div>
+            <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+        </div>
+        <div class="handheld" style="top:96px; right:54px;"></div>
+        <div class="rf-cone" style="width:160px; height:160px; top:25px; right:50px;">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+        <div class="label" style="top:120px; right:4px;"><div class="dot"></div>Гар уншигч</div>
+        <div class="rf-counter" style="top:82px; right:68px;" id="counter1">0 / 400</div>
+        <div class="annotation" style="top:114px; left:4px;">Бараа тоолж байна</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 2: ДЭЛГҮҮРИЙН ЗААЛ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Дэлгүүрийн заал</h3>
+        <p>Ажилтан залаар алхаж, өлгүүр тус бүрийн барааг гар уншигчаар бөөнд нь тоолно. Баркод нэг нэгээр уншуулах шаардлагагүй.</p>
+    </div>
+    <div class="scene" style="height:170px;">
+        <!-- Staff 2 scanning rack — LEFT side -->
+        <div class="person" style="top:56px; left:16px;">
+            <div class="p-head"></div><div class="p-body"></div>
+            <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+        </div>
+        <div class="handheld" style="top:64px; left:30px;"></div>
+        <!-- RF cone pointing RIGHT from handheld -->
+        <div class="rf-cone" style="width:150px; height:150px; top:-2px; left:30px; transform:scaleX(-1);">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+        <div class="rf-counter" style="top:50px; left:42px;" id="counter2">0 / 400</div>
+        <div class="annotation" style="top:20px; left:4px;">Бараа тоолж байна</div>
+
+        <!-- Racks — RIGHT side, 3 rows × 3 racks -->
+        <!-- Row 1 -->
+        <div class="rack" style="top:20px; left:80px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:20px; left:190px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:20px; left:300px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <!-- Row 2 -->
+        <div class="rack" style="top:72px; left:80px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:72px; left:190px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:72px; left:300px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <!-- Row 3 -->
+        <div class="rack" style="top:124px; left:80px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:124px; left:190px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+        <div class="rack" style="top:124px; left:300px;">
+            <div class="rack-bar"></div>
+            <div class="rack-items">
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+                <div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div><div class="rack-item"></div>
+            </div>
+            <div class="rack-legs"><div class="rack-leg"></div><div class="rack-leg"></div></div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 3: КАСС ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Касс</h3>
+        <p>Олон бараа бүхий борлуулалтыг нэг нэгээр биш бөөнд нь бүртгэнэ. Тавцан доорх RFID уншигч бараа тавихад шууд уншина. Кассын хурд эрс нэмэгдэнэ.</p>
+    </div>
+    <div class="scene" style="height:175px;">
+        <div class="label" style="top:5px; left:4px;"><div class="dot"></div>RFID касс</div>
+        <div class="rf-counter" style="top:5px; left:180px;" id="counterCk">0 ш уншсан</div>
+
+        <!-- Кассчин (POS-ын цаад талд / дээд) -->
+        <div class="person" style="top:27px; left:96px;">
+            <div class="p-head"></div><div class="p-body" style="border-color:var(--cyan-glow);"></div>
+            <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+        </div>
+        <div class="annotation" style="top:23px; left:112px; font-size:7px;">кассчин</div>
+
+        <!-- Тавцан (хэвтээ) -->
+        <div style="position:absolute; top:85px; left:80px; width:160px; height:3px; background:var(--line); border-radius:1px;"></div>
+        <!-- Тавцангийн хөл -->
+        <div style="position:absolute; top:88px; left:96px; width:2px; height:26px; background:rgba(59,158,255,0.2);"></div>
+        <div style="position:absolute; top:88px; left:232px; width:2px; height:26px; background:rgba(59,158,255,0.2);"></div>
+        <!-- Тавцангийн суурь -->
+        <div style="position:absolute; top:114px; left:90px; width:14px; height:2px; background:rgba(59,158,255,0.15); border-radius:1px;"></div>
+        <div style="position:absolute; top:114px; left:226px; width:14px; height:2px; background:rgba(59,158,255,0.15); border-radius:1px;"></div>
+
+        <!-- POS компьютер (тавцан ДЭЭР, зүүн талд) -->
+        <div style="position:absolute; top:57px; left:86px; width:36px; height:28px; border:1px solid var(--cyan-glow); border-radius:2px; background:rgba(59,158,255,0.05);">
+            <!-- Дэлгэц -->
+            <div style="position:absolute; top:3px; left:4px; width:26px; height:12px; background:rgba(59,158,255,0.12); border-radius:1px;">
+                <div style="position:absolute; top:2px; left:2px; width:16px; height:4px; background:var(--cyan); border-radius:1px; animation:blink 2s ease-in-out infinite;"></div>
+                <div style="position:absolute; top:7px; left:2px; width:10px; height:2px; background:rgba(59,158,255,0.3); border-radius:1px;"></div>
+            </div>
+            <!-- Гар -->
+            <div style="position:absolute; bottom:2px; left:6px; width:22px; height:6px; border:1px solid rgba(59,158,255,0.2); border-radius:1px;"></div>
+        </div>
+        <div class="annotation" style="top:61px; left:126px; font-size:6px;">POS</div>
+
+        <!-- Бараанууд тавцан ДЭЭР (POS-ын баруун талд) -->
+        <div class="ck-item" style="top:69px; left:160px; width:18px; height:16px;"></div>
+        <div class="ck-item" style="top:67px; left:192px; width:20px; height:18px;"></div>
+
+        <!-- RFID уншигч тавцан ДООР (бараануудын доор) -->
+        <div style="position:absolute; top:95px; left:158px; width:60px; height:14px; border:1.5px solid var(--cyan-glow); border-radius:2px; background:rgba(59,158,255,0.06);">
+            <div style="position:absolute; top:2px; left:4px; width:6px; height:6px; background:var(--cyan); border-radius:50%; animation:blink 1.5s ease-in-out infinite;"></div>
+            <div style="position:absolute; top:3px; left:14px; width:16px; height:5px; border:1px solid var(--cyan-dim); border-radius:1px;"></div>
+            <div style="position:absolute; top:2px; right:4px; font-size:5px; color:var(--cyan); opacity:0.6;">RFID</div>
+        </div>
+        <div class="annotation" style="top:113px; left:154px; font-size:6px;">RFID уншигч (тавцан доор)</div>
+
+        <!-- RF долгион ДЭЭШЭЭ (уншигчаас бараа руу) -->
+        <div class="rf-cone-up" style="width:80px; height:34px; top:57px; left:148px; z-index:2;">
+            <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto;"></div>
+            <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto; animation-delay:0.7s;"></div>
+            <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto; animation-delay:1.4s;"></div>
+        </div>
+
+        <!-- Худалдан авагч (POS-ын наад талд / доод) -->
+        <div class="person" style="top:101px; left:126px;">
+            <div class="p-head"></div><div class="p-body"></div>
+            <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+        </div>
+        <div class="annotation" style="top:139px; left:118px; font-size:7px;">худалдан авагч</div>
+
+        <!-- Annotations -->
+        <div class="annotation" style="top:163px; left:4px;">Бараа тавихад тавцан доорх RFID уншигч шууд уншина</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 4: ГАРЦ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Гарц</h3>
+        <p>Борлуулсан барааны дохиолол унтарна, чөлөөтэй гарна. Зөвшөөрөлгүй бараанд дохиолол автоматаар дугарна. 2 төрлийн шийдэл.</p>
+    </div>
+    <div class="scene" style="height:200px;">
+        <!-- Шийдэл 1 (зүүн тал): EAS хаалга -->
+        <div class="annotation" style="top:8px; left:30px; letter-spacing:2px; opacity:0.7;">ШИЙДЭЛ 1</div>
+        <div class="label alert-label" style="top:22px; left:30px;"><div class="dot"></div>EAS хаалга</div>
+
+        <div class="eas-group" id="easGate" style="top:44px; left:60px; width:65px; height:56px;">
+            <div class="eas-panel left"><div class="eas-led"></div></div>
+            <div class="eas-panel right"><div class="eas-led"></div></div>
+            <div class="eas-beams">
+                <div class="eas-beam"></div><div class="eas-beam"></div><div class="eas-beam"></div>
+            </div>
+        </div>
+        <div class="person walking" style="top:50px; left:76px;">
+            <div class="p-head"></div><div class="p-body"></div>
+            <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+        </div>
+
+        <!-- Siren 1 -->
+        <div class="siren" id="siren1" style="top:34px; left:118px;">
+            <div class="siren-ring"></div><div class="siren-ring"></div>
+        </div>
+        <div class="status-tag" style="top:110px; left:30px;" id="okTag">OK</div>
+        <div class="status-tag alert" style="top:110px; left:30px; opacity:0;" id="alertTag">ALERT</div>
+        <div class="annotation" style="top:128px; left:20px;">&#x2705; Борлуулсан &#x2192; дугарахгүй</div>
+        <div class="annotation" style="top:142px; left:20px; color:rgba(239,68,68,0.6);">&#x26A0;&#xFE0F; Борлуулаагүй &#x2192; дугарна</div>
+
+        <!-- Босоо тусгаарлагч -->
+        <div style="position:absolute; top:10px; left:215px; width:1px; height:160px; background:var(--line); opacity:0.3;"></div>
+
+        <!-- Шийдэл 2 (баруун тал): Суурин уншигч + антенна -->
+        <div class="annotation" style="top:8px; left:226px; letter-spacing:2px; opacity:0.7;">ШИЙДЭЛ 2</div>
+        <div class="label" style="top:22px; left:226px;"><div class="dot"></div>Суурин уншигч + антенна</div>
+
+        <div style="position:absolute; top:42px; left:260px; width:100px; height:100px;">
+            <svg class="cable-svg" viewBox="0 0 100 80">
+                <line x1="50" y1="8" x2="50" y2="36"/>
+            </svg>
+            <div class="fixed-reader" style="top:0; left:38px;">
+                <div class="fr-screen"></div>
+                <div class="fr-led"></div>
+            </div>
+            <div class="antenna-box" style="top:30px; left:43px;"></div>
+            <div style="position:absolute; bottom:0; left:5px; width:90px; height:1px; background:var(--line); opacity:0.3;"></div>
+            <div class="rf-cone-down" style="width:90px; height:55px; top:38px; left:5px;">
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:0.7s;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:1.4s;"></div>
+            </div>
+            <div class="person walking" style="bottom:2px; left:40px;">
+                <div class="p-head"></div><div class="p-body"></div>
+                <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+            </div>
+        </div>
+
+        <!-- Siren 2 -->
+        <div class="siren" id="siren2" style="top:42px; left:370px;">
+            <div class="siren-ring"></div><div class="siren-ring"></div>
+        </div>
+        <div class="status-tag" style="top:152px; left:226px;" id="okTag2">OK</div>
+        <div class="status-tag alert" style="top:152px; left:226px; opacity:0;" id="alertTag2">ALERT</div>
+        <div class="annotation" style="top:170px; left:226px;">&#x2705; Борлуулсан &#x2192; дугарахгүй</div>
+        <div class="annotation" style="top:184px; left:226px; color:rgba(239,68,68,0.6);">&#x26A0;&#xFE0F; Борлуулаагүй &#x2192; дугарна</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 5: АГУУЛАХ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Агуулах</h3>
+        <p>Суурин уншигч суулгаснаар бараа орж гарах хөдөлгөөн, тооллого автоматаар бүртгэгдэнэ. 4 буланд антенна байрлуулж бүх барааг хамарна.</p>
+    </div>
+    <div class="wh-scene" style="margin-top:0;">
+
+        <!-- Fixed reader (top center, ceiling mount) -->
+        <div class="fixed-reader" style="top:22px; left:208px;">
+            <div class="fr-screen"></div>
+            <div class="fr-led"></div>
+        </div>
+
+        <!-- SVG cables from reader to 4 corner antennas -->
+        <svg class="cable-svg" viewBox="0 0 440 380">
+            <line x1="220" y1="30" x2="27" y2="65"/>
+            <line x1="220" y1="30" x2="413" y2="65"/>
+            <line x1="220" y1="30" x2="27" y2="267"/>
+            <line x1="220" y1="30" x2="413" y2="267"/>
+        </svg>
+
+        <!-- 4 Antennas at corners of product area -->
+        <div class="antenna-box" style="top:58px; left:20px;"></div>
+        <div class="antenna-box" style="top:58px; right:20px;"></div>
+        <div class="antenna-box" style="top:260px; left:20px;"></div>
+        <div class="antenna-box" style="top:260px; right:20px;"></div>
+
+        <!-- RF cones from corner antennas — rotated diagonally inward -->
+        <!-- TL antenna → bottom-right: rotate(-135deg), tip at (27,65) -->
+        <div class="rf-cone" style="width:300px; height:220px; left:-273px; top:-45px; transform:rotate(-135deg); transform-origin:100% 50%; z-index:2;">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+        <!-- TR antenna → bottom-left: rotate(-45deg), tip at (413,65) -->
+        <div class="rf-cone" style="width:300px; height:220px; left:113px; top:-45px; transform:rotate(-45deg); transform-origin:100% 50%; z-index:2;">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+        <!-- BL antenna → top-right: rotate(135deg), tip at (27,267) -->
+        <div class="rf-cone" style="width:300px; height:220px; left:-273px; top:157px; transform:rotate(135deg); transform-origin:100% 50%; z-index:2;">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+        <!-- BR antenna → top-left: rotate(45deg), tip at (413,267) -->
+        <div class="rf-cone" style="width:300px; height:220px; left:113px; top:157px; transform:rotate(45deg); transform-origin:100% 50%; z-index:2;">
+            <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+        </div>
+
+        <!-- Warehouse shelf unit 1 (LEFT) — top:80px, left:50px, width:130px -->
+        <div class="wh-shelf-unit" style="top:80px; left:50px; width:130px; height:180px; z-index:4;">
+            <div class="wh-shelf-bar" style="top:36px;"></div>
+            <div class="wh-shelf-bar" style="top:72px;"></div>
+            <div class="wh-shelf-bar" style="top:108px;"></div>
+            <div class="wh-shelf-bar" style="top:144px;"></div>
+            <!-- Row 1 -->
+            <div class="wh-box" style="top:6px; left:4px; width:18px; height:26px;"></div>
+            <div class="wh-box" style="top:8px; left:26px; width:22px; height:24px;"></div>
+            <div class="wh-box" style="top:4px; left:52px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:6px; left:76px; width:24px; height:26px;"></div>
+            <div class="wh-box" style="top:8px; left:104px; width:20px; height:24px;"></div>
+            <!-- Row 2 -->
+            <div class="wh-box" style="top:40px; left:6px; width:22px; height:28px;"></div>
+            <div class="wh-box" style="top:42px; left:32px; width:18px; height:26px;"></div>
+            <div class="wh-box" style="top:38px; left:54px; width:24px; height:30px;"></div>
+            <div class="wh-box" style="top:40px; left:82px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:42px; left:106px; width:18px; height:26px;"></div>
+            <!-- Row 3 -->
+            <div class="wh-box" style="top:76px; left:4px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:74px; left:28px; width:24px; height:30px;"></div>
+            <div class="wh-box" style="top:76px; left:56px; width:18px; height:28px;"></div>
+            <div class="wh-box" style="top:78px; left:78px; width:22px; height:26px;"></div>
+            <div class="wh-box" style="top:74px; left:104px; width:20px; height:30px;"></div>
+            <!-- Row 4 -->
+            <div class="wh-box" style="top:112px; left:6px; width:24px; height:28px;"></div>
+            <div class="wh-box" style="top:114px; left:34px; width:18px; height:26px;"></div>
+            <div class="wh-box" style="top:110px; left:56px; width:22px; height:30px;"></div>
+            <div class="wh-box" style="top:112px; left:82px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:114px; left:106px; width:18px; height:26px;"></div>
+            <!-- Row 5 -->
+            <div class="wh-box" style="top:148px; left:4px; width:22px; height:28px;"></div>
+            <div class="wh-box" style="top:150px; left:30px; width:20px; height:26px;"></div>
+            <div class="wh-box" style="top:146px; left:54px; width:24px; height:30px;"></div>
+            <div class="wh-box" style="top:148px; left:82px; width:18px; height:28px;"></div>
+            <div class="wh-box" style="top:150px; left:104px; width:22px; height:26px;"></div>
+        </div>
+
+        <!-- Warehouse shelf unit 2 (RIGHT) — top:80px, left:260px, width:130px -->
+        <div class="wh-shelf-unit" style="top:80px; left:260px; width:130px; height:180px; z-index:4;">
+            <div class="wh-shelf-bar" style="top:36px;"></div>
+            <div class="wh-shelf-bar" style="top:72px;"></div>
+            <div class="wh-shelf-bar" style="top:108px;"></div>
+            <div class="wh-shelf-bar" style="top:144px;"></div>
+            <!-- Row 1 -->
+            <div class="wh-box" style="top:4px; left:6px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:6px; left:30px; width:24px; height:26px;"></div>
+            <div class="wh-box" style="top:8px; left:58px; width:18px; height:24px;"></div>
+            <div class="wh-box" style="top:4px; left:80px; width:22px; height:28px;"></div>
+            <div class="wh-box" style="top:6px; left:106px; width:20px; height:26px;"></div>
+            <!-- Row 2 -->
+            <div class="wh-box" style="top:40px; left:4px; width:24px; height:28px;"></div>
+            <div class="wh-box" style="top:38px; left:32px; width:20px; height:30px;"></div>
+            <div class="wh-box" style="top:42px; left:56px; width:22px; height:26px;"></div>
+            <div class="wh-box" style="top:40px; left:82px; width:18px; height:28px;"></div>
+            <div class="wh-box" style="top:38px; left:104px; width:22px; height:30px;"></div>
+            <!-- Row 3 -->
+            <div class="wh-box" style="top:76px; left:6px; width:18px; height:28px;"></div>
+            <div class="wh-box" style="top:74px; left:28px; width:22px; height:30px;"></div>
+            <div class="wh-box" style="top:78px; left:54px; width:24px; height:26px;"></div>
+            <div class="wh-box" style="top:76px; left:82px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:74px; left:106px; width:18px; height:30px;"></div>
+            <!-- Row 4 -->
+            <div class="wh-box" style="top:112px; left:4px; width:22px; height:28px;"></div>
+            <div class="wh-box" style="top:110px; left:30px; width:24px; height:30px;"></div>
+            <div class="wh-box" style="top:114px; left:58px; width:18px; height:26px;"></div>
+            <div class="wh-box" style="top:112px; left:80px; width:22px; height:28px;"></div>
+            <div class="wh-box" style="top:110px; left:106px; width:20px; height:30px;"></div>
+            <!-- Row 5 -->
+            <div class="wh-box" style="top:148px; left:6px; width:20px; height:28px;"></div>
+            <div class="wh-box" style="top:146px; left:30px; width:22px; height:30px;"></div>
+            <div class="wh-box" style="top:150px; left:56px; width:24px; height:26px;"></div>
+            <div class="wh-box" style="top:148px; left:84px; width:18px; height:28px;"></div>
+            <div class="wh-box" style="top:146px; left:106px; width:20px; height:30px;"></div>
+        </div>
+
+        <!-- Labels and annotations -->
+        <div class="label" style="bottom:6px; left:50%; transform:translateX(-50%);"><div class="dot"></div>Суурин уншигч + 4 антенна</div>
+        <div class="annotation" style="top:42px; left:50%; transform:translateX(-50%);">Автомат тоолого + бүртгэл</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 6: БАРАА ТҮГЭЭЛТ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="section-header">
+        <h3>Бараа түгээлт</h3>
+        <p>Агуулах хооронд бараа зөөвөрлөхөд илгээх, хүлээн авах талд RFID-ээр тус тус уншуулна. Илгээсэн ба хүлээн авсан тоо таарч байгааг автомат шалгана.</p>
+    </div>
+    <div class="wh-scene" style="height:280px; margin-top:0;">
+        <div class="wh-title">А ХУВИЛБАР — Гар уншигч</div>
+
+        <!-- Байшин 1 (зүүн) — илгээх тал -->
+        <div style="position:absolute; top:50px; left:16px; width:120px; height:160px; border:1px solid var(--line); border-radius:3px; background:rgba(59,158,255,0.02);">
+            <!-- Дээвэр -->
+            <div style="position:absolute; top:-12px; left:-4px; width:128px; height:14px; border:1px solid var(--line); border-radius:2px 2px 0 0; background:rgba(59,158,255,0.03);"></div>
+            <div class="annotation" style="top:4px; left:50%; transform:translateX(-50%); font-size:6px; letter-spacing:1px; opacity:0.7;">АГУУЛАХ А</div>
+
+            <!-- Хүн гар уншигчтай (зүүн дээд, баруун доошоо бараа руу уншиж байна) -->
+            <div class="person" style="top:20px; left:8px;">
+                <div class="p-head"></div><div class="p-body" style="border-color:var(--cyan-glow);"></div>
+                <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+            </div>
+            <div class="handheld" style="top:28px; left:24px;"></div>
+
+            <!-- RF cone баруун доошоо чиглэсэн (гар уншигчаас бараа руу) -->
+            <div id="rfConeA" class="rf-cone" style="width:90px; height:90px; top:-17px; left:-66px; transform:rotate(-135deg); transform-origin:100% 50%; z-index:2; opacity:0; transition:opacity 0.5s;">
+                <div class="rf-arc"></div><div class="rf-arc"></div><div class="rf-arc"></div>
+            </div>
+
+            <div class="annotation" style="bottom:6px; left:50%; transform:translateX(-50%); font-size:5px; opacity:0.5;">RFID уншиж илгээх</div>
+        </div>
+
+        <!-- Алхам тэмдэглэгээ -->
+        <div id="stepLabel" class="annotation" style="top:28px; left:50%; transform:translateX(-50%); font-size:7px; letter-spacing:2px; opacity:0.8;"></div>
+
+        <!-- Хөдөлж байгаа бараанууд (А → Б) -->
+        <div id="movingGoods" class="goods-group" style="top:100px; left:50px; width:60px; height:50px; opacity:0;">
+            <!-- Хайрцаг 1 -->
+            <div style="position:absolute; top:0px; left:0px; width:22px; height:18px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 2 -->
+            <div style="position:absolute; top:2px; left:28px; width:20px; height:16px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 3 -->
+            <div style="position:absolute; top:22px; left:6px; width:18px; height:16px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 4 -->
+            <div style="position:absolute; top:20px; left:30px; width:22px; height:18px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+        </div>
+        <div style="position:absolute; top:155px; left:50%; transform:translateX(-50%); width:120px; height:16px; overflow:hidden;">
+            <div class="flow-arrow" style="top:0; animation-delay:0s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:0.5s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:1.0s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:1.5s;">›</div>
+        </div>
+
+        <!-- Байшин 2 (баруун) — хүлээн авах тал -->
+        <div style="position:absolute; top:50px; right:16px; width:120px; height:160px; border:1px solid var(--line); border-radius:3px; background:rgba(59,158,255,0.02);">
+            <!-- Дээвэр -->
+            <div style="position:absolute; top:-12px; left:-4px; width:128px; height:14px; border:1px solid var(--line); border-radius:2px 2px 0 0; background:rgba(59,158,255,0.03);"></div>
+            <div class="annotation" style="top:4px; left:50%; transform:translateX(-50%); font-size:6px; letter-spacing:1px; opacity:0.7;">АГУУЛАХ Б</div>
+
+            <!-- Хүн гар уншигчтай (доод хэсэгт, дээшээ бараа руу уншиж байна) -->
+            <div class="person" style="bottom:20px; left:50px;">
+                <div class="p-head"></div><div class="p-body" style="border-color:var(--cyan-glow);"></div>
+                <div class="p-legs"><div class="p-leg"></div><div class="p-leg"></div></div>
+            </div>
+            <div class="handheld" style="bottom:28px; left:66px;"></div>
+
+            <!-- RF cone дээшээ (бараа руу) -->
+            <div id="rfConeB" class="rf-cone-up" style="width:80px; height:70px; top:40px; left:20px; z-index:2; opacity:0; transition:opacity 0.5s;">
+                <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto;"></div>
+                <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto; animation-delay:0.7s;"></div>
+                <div class="rf-arc" style="bottom:0; left:50%; transform:translate(-50%,50%); right:auto; top:auto; animation-delay:1.4s;"></div>
+            </div>
+
+            <div class="annotation" style="bottom:6px; left:50%; transform:translateX(-50%); font-size:5px; opacity:0.5;">RFID уншиж хүлээн авах</div>
+        </div>
+
+        <!-- Доод тайлбар -->
+        <div class="annotation" style="bottom:8px; left:50%; transform:translateX(-50%); font-size:6px;">Илгээх ↔ хүлээн авах тоо таарч байгааг автомат шалгана</div>
+    </div>
+
+    <!-- Б хувилбар -->
+    <div class="wh-scene" style="height:280px; margin-top:12px;">
+        <div class="wh-title">Б ХУВИЛБАР — Суурин уншигч</div>
+
+        <!-- Байшин 1 (зүүн) — илгээх тал -->
+        <div style="position:absolute; top:50px; left:16px; width:120px; height:160px; border:1px solid var(--line); border-radius:3px; background:rgba(59,158,255,0.02);">
+            <!-- Дээвэр -->
+            <div style="position:absolute; top:-12px; left:-4px; width:128px; height:14px; border:1px solid var(--line); border-radius:2px 2px 0 0; background:rgba(59,158,255,0.03);"></div>
+            <div class="annotation" style="top:4px; left:50%; transform:translateX(-50%); font-size:6px; letter-spacing:1px; opacity:0.7;">АГУУЛАХ А</div>
+
+            <!-- Суурин уншигч + антенна (баруун ирмэг / үүдэнд) -->
+            <div class="fixed-reader" style="top:20px; right:6px;">
+                <div class="fr-screen"></div>
+                <div class="fr-led"></div>
+            </div>
+            <div class="antenna-box" style="top:42px; right:11px;"></div>
+            <svg class="cable-svg" viewBox="0 0 120 160" style="z-index:3;">
+                <line x1="108" y1="30" x2="108" y2="42"/>
+            </svg>
+
+            <!-- Үүд (баруун талд нээлттэй) -->
+            <div style="position:absolute; top:60px; right:-1px; width:2px; height:60px; background:var(--cyan); opacity:0.3;"></div>
+            <div style="position:absolute; top:58px; right:-1px; width:8px; height:2px; background:var(--cyan); opacity:0.3;"></div>
+            <div style="position:absolute; top:120px; right:-1px; width:8px; height:2px; background:var(--cyan); opacity:0.3;"></div>
+
+            <!-- RF cone доошоо (антеннаас бараа руу) -->
+            <div id="rfConeBa" class="rf-cone-down" style="width:60px; height:50px; top:56px; left:72px; z-index:2; opacity:0; transition:opacity 0.5s;">
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:0.7s;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:1.4s;"></div>
+            </div>
+
+            <div class="annotation" style="bottom:6px; left:50%; transform:translateX(-50%); font-size:5px; opacity:0.5;">RFID уншиж илгээх</div>
+        </div>
+
+        <!-- Алхам тэмдэглэгээ -->
+        <div id="stepLabelB" class="annotation" style="top:28px; left:50%; transform:translateX(-50%); font-size:7px; letter-spacing:2px; opacity:0.8;"></div>
+
+        <!-- Хөдөлж байгаа бараанууд (А → Б) -->
+        <div id="movingGoodsB" class="goods-group" style="top:118px; left:100px; width:60px; height:50px; opacity:0;">
+            <!-- Хайрцаг 1 -->
+            <div style="position:absolute; top:0px; left:0px; width:22px; height:18px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 2 -->
+            <div style="position:absolute; top:2px; left:28px; width:20px; height:16px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 3 -->
+            <div style="position:absolute; top:22px; left:6px; width:18px; height:16px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+            <!-- Хайрцаг 4 -->
+            <div style="position:absolute; top:20px; left:30px; width:22px; height:18px; border:1.5px solid rgba(59,158,255,0.35); border-radius:1px;">
+                <div style="position:absolute; top:0; left:50%; width:1px; height:100%; background:rgba(59,158,255,0.15);"></div>
+                <div style="position:absolute; top:50%; left:0; width:100%; height:1px; background:rgba(59,158,255,0.15);"></div>
+            </div>
+        </div>
+        <div style="position:absolute; top:155px; left:50%; transform:translateX(-50%); width:120px; height:16px; overflow:hidden;">
+            <div class="flow-arrow" style="top:0; animation-delay:0s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:0.5s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:1.0s;">›</div>
+            <div class="flow-arrow" style="top:0; animation-delay:1.5s;">›</div>
+        </div>
+
+        <!-- Байшин 2 (баруун) — хүлээн авах тал -->
+        <div style="position:absolute; top:50px; right:16px; width:120px; height:160px; border:1px solid var(--line); border-radius:3px; background:rgba(59,158,255,0.02);">
+            <!-- Дээвэр -->
+            <div style="position:absolute; top:-12px; left:-4px; width:128px; height:14px; border:1px solid var(--line); border-radius:2px 2px 0 0; background:rgba(59,158,255,0.03);"></div>
+            <div class="annotation" style="top:4px; left:50%; transform:translateX(-50%); font-size:6px; letter-spacing:1px; opacity:0.7;">АГУУЛАХ Б</div>
+
+            <!-- Суурин уншигч + антенна (зүүн ирмэг / үүдэнд) -->
+            <div class="fixed-reader" style="top:20px; left:6px;">
+                <div class="fr-screen"></div>
+                <div class="fr-led"></div>
+            </div>
+            <div class="antenna-box" style="top:42px; left:11px;"></div>
+            <svg class="cable-svg" viewBox="0 0 120 160" style="z-index:3;">
+                <line x1="18" y1="30" x2="18" y2="42"/>
+            </svg>
+
+            <!-- Үүд (зүүн талд нээлттэй) -->
+            <div style="position:absolute; top:60px; left:-1px; width:2px; height:60px; background:var(--cyan); opacity:0.3;"></div>
+            <div style="position:absolute; top:58px; left:-1px; width:8px; height:2px; background:var(--cyan); opacity:0.3;"></div>
+            <div style="position:absolute; top:120px; left:-1px; width:8px; height:2px; background:var(--cyan); opacity:0.3;"></div>
+
+            <!-- RF cone доошоо (антеннаас бараа руу) -->
+            <div id="rfConeBb" class="rf-cone-down" style="width:60px; height:50px; top:56px; left:-12px; z-index:2; opacity:0; transition:opacity 0.5s;">
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:0.7s;"></div>
+                <div class="rf-arc" style="top:0; left:50%; transform:translate(-50%,-50%); right:auto; animation-delay:1.4s;"></div>
+            </div>
+
+            <div class="annotation" style="bottom:6px; left:50%; transform:translateX(-50%); font-size:5px; opacity:0.5;">RFID уншиж хүлээн авах</div>
+        </div>
+
+        <!-- Доод тайлбар -->
+        <div class="annotation" style="bottom:8px; left:50%; transform:translateX(-50%); font-size:6px;">Илгээх ↔ хүлээн авах тоо таарч байгааг автомат шалгана</div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ БЛОК 7: ТҮНШЛЭЛ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="partners-section">
+        <div class="partners-title">Түншлэл</div>
+        <div class="partners-subtitle">Hardware болон Software түвшний баталгаатай түншүүдтэй ажиллана</div>
+
+        <!-- Chipmo -->
+        <div class="partner-card" style="border-color:var(--cyan-glow); margin-bottom:10px;">
+            <div class="pc-name" style="font-size:11px; letter-spacing:2px;">CHIPMO</div>
+            <div class="pc-desc" style="font-size:7px;">RFID суурьтай бараа материалын<br>удирдлагын систем нийлүүлэгч</div>
+        </div>
+
+        <div class="partners-grid">
+            <!-- 1 -->
+            <div class="partner-card">
+                <div class="pc-name">CHAINWAY</div>
+                <div class="pc-desc">RFID тоног төхөөрөмжийн<br>албан ёсны дистрибьютор</div>
+            </div>
+            <!-- 2 -->
+            <div class="partner-card">
+                <div class="pc-name">IO Technology</div>
+                <div class="pc-desc">Custom development<br>Chipmo RFID based<br>inventory management system</div>
+            </div>
+            <!-- 3 -->
+            <div class="partner-card">
+                <div class="pc-name">Smart Software Group</div>
+                <div class="pc-desc">ERP implementation<br>consulting</div>
+            </div>
+        </div>
+        <div class="partners-bottom-row">
+            <!-- 4 -->
+            <div class="partner-card">
+                <div class="pc-name">Managewall LLC</div>
+                <div class="pc-desc">Odoo ERP<br>нэвтрүүлэгч</div>
+            </div>
+            <!-- 5 -->
+            <div class="partner-card">
+                <div class="pc-name">Orchard LLC</div>
+                <div class="pc-desc">SAP<br>нэвтрүүлэгч</div>
+            </div>
+        </div>
+
+        <div class="partners-cta">
+            Бид эдгээр түншүүдтэй хамтран таны байгууллагын<br>
+            <span>бараа материалын удирдлагыг бүрэн автоматжуулж өгнө</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════ -->
+    <!-- ══ ХОЛБОО БАРИХ ══ -->
+    <!-- ══════════════════════════════════════════ -->
+    <div class="contact-footer">
+        <div class="cf-title">Холбоо барих</div>
+
+        <div class="cf-grid">
+            <div class="cf-item">
+                <div class="cf-label">Утас</div>
+                <div class="cf-value"><a href="tel:+97688108766">8810 8766</a> / <a href="tel:+97688032713">8803 2713</a></div>
+            </div>
+            <div class="cf-item">
+                <div class="cf-label">Имэйл</div>
+                <div class="cf-value"><a href="mailto:info@chipmo.mn">info@chipmo.mn</a></div>
+            </div>
+            <div class="cf-item">
+                <div class="cf-label">Хаяг</div>
+                <div class="cf-value">MN Tower, 11F</div>
+            </div>
+            <div class="cf-item">
+                <div class="cf-label">Вэб</div>
+                <div class="cf-value"><a href="https://www.chipmo.mn" target="_blank">chipmo.mn</a></div>
+            </div>
+        </div>
+
+        <div class="cf-links">
+            <a class="cf-link" href="https://www.chipmo.mn" target="_blank">www.chipmo.mn</a>
+            <a class="cf-link" href="https://www.facebook.com/chipmoMongolia" target="_blank">Facebook</a>
+        </div>
+
+        <div class="cf-copy">&copy; 2026 Chipmo. RFID Solutions Mongolia.</div>
+    </div>
+</div>
+
+<script>
+    const easGate = document.getElementById('easGate');
+    const panels = easGate.querySelectorAll('.eas-panel');
+    const okTag = document.getElementById('okTag');
+    const alertTag = document.getElementById('alertTag');
+    const okTag2 = document.getElementById('okTag2');
+    const alertTag2 = document.getElementById('alertTag2');
+    const frLed = document.querySelector('.fixed-reader .fr-led');
+    const siren1 = document.getElementById('siren1');
+    const siren2 = document.getElementById('siren2');
+
+    function runCycle() {
+        // Normal mode — both solutions
+        easGate.classList.remove('alerting');
+        panels.forEach(p => p.classList.remove('alert'));
+        okTag.style.opacity = '1';
+        alertTag.style.opacity = '0';
+        okTag2.style.opacity = '1';
+        alertTag2.style.opacity = '0';
+        siren1.classList.remove('active');
+        siren2.classList.remove('active');
+        if(frLed) {
+            frLed.style.background = 'var(--cyan)';
+            frLed.style.boxShadow = '0 0 4px var(--cyan-glow)';
+        }
+
+        setTimeout(() => {
+            // Alert mode — both solutions
+            easGate.classList.add('alerting');
+            panels.forEach(p => p.classList.add('alert'));
+            okTag.style.opacity = '0';
+            alertTag.style.opacity = '1';
+            okTag2.style.opacity = '0';
+            alertTag2.style.opacity = '1';
+            siren1.classList.add('active');
+            siren2.classList.add('active');
+            if(frLed) {
+                frLed.style.background = '#EF4444';
+                frLed.style.boxShadow = '0 0 8px rgba(239,68,68,0.6)';
+            }
+
+            setTimeout(runCycle, 2500);
+        }, 4000);
+    }
+    runCycle();
+
+    // Counter animation: 0 → 400, then reset
+    const c1 = document.getElementById('counter1');
+    const c2 = document.getElementById('counter2');
+    const cCk = document.getElementById('counterCk');
+    let count1 = 0, count2 = 0, countCk = 0;
+    const target = 400;
+    const ckTarget = 12;
+    const duration = 4000;
+    const interval = 50;
+    const step = target / (duration / interval);
+
+    function animateCounters() {
+        count1 = 0; count2 = 0; countCk = 0;
+        const timer = setInterval(() => {
+            count1 = Math.min(Math.round(count1 + step + Math.random()*2), target);
+            count2 = Math.min(Math.round(count2 + step + Math.random()*3), target);
+            c1.textContent = count1 + ' / ' + target;
+            c2.textContent = count2 + ' / ' + target;
+            if(countCk < ckTarget && Math.random() > 0.7) {
+                countCk++;
+                cCk.textContent = countCk + ' ш уншсан';
+            }
+            if(count1 >= target && count2 >= target) {
+                countCk = ckTarget;
+                cCk.textContent = countCk + ' ш уншсан';
+                clearInterval(timer);
+                setTimeout(animateCounters, 1500);
+            }
+        }, interval);
+    }
+    animateCounters();
+
+    // Transport 3-step cycle
+    const rfConeA = document.getElementById('rfConeA');
+    const rfConeB = document.getElementById('rfConeB');
+    const movingGoods = document.getElementById('movingGoods');
+    const stepLabel = document.getElementById('stepLabel');
+
+    function transportCycle() {
+        // Алхам 1: А агуулахад бараа уншуулна (бараа А-д байна)
+        movingGoods.style.transition = 'none';
+        movingGoods.style.left = '50px';
+        movingGoods.style.opacity = '1';
+        rfConeA.style.opacity = '1';
+        rfConeB.style.opacity = '0';
+        stepLabel.textContent = '① БАРАА УНШУУЛАХ';
+
+        setTimeout(() => {
+            // Алхам 2: Бараа А-аас Б рүү хөдөлнө
+            rfConeA.style.opacity = '0';
+            stepLabel.textContent = '② ТЭЭВЭРЛЭХ';
+            movingGoods.style.transition = 'left 3.5s ease-in-out';
+            movingGoods.style.left = '320px';
+
+            setTimeout(() => {
+                // Алхам 3: Б агуулахад бараа уншуулж хүлээн авна
+                rfConeB.style.opacity = '1';
+                stepLabel.textContent = '③ ХҮЛЭЭН АВАХ';
+
+                setTimeout(() => {
+                    // Бараа алга болж дахин эхлэнэ
+                    movingGoods.style.opacity = '0';
+                    setTimeout(transportCycle, 500);
+                }, 3000);
+            }, 3500);
+        }, 3000);
+    }
+    transportCycle();
+
+    // Transport B cycle (суурин уншигчтай)
+    const rfConeBa = document.getElementById('rfConeBa');
+    const rfConeBb = document.getElementById('rfConeBb');
+    const movingGoodsB = document.getElementById('movingGoodsB');
+    const stepLabelB = document.getElementById('stepLabelB');
+
+    function transportCycleB() {
+        // Алхам 1: А агуулахад суурин уншигч бараа уншина (үүдэнд)
+        movingGoodsB.style.transition = 'none';
+        movingGoodsB.style.left = '100px';
+        movingGoodsB.style.opacity = '1';
+        rfConeBa.style.opacity = '1';
+        rfConeBb.style.opacity = '0';
+        stepLabelB.textContent = '① БАРАА УНШУУЛАХ';
+
+        setTimeout(() => {
+            // Алхам 2: Бараа А-аас Б рүү хөдөлнө
+            rfConeBa.style.opacity = '0';
+            stepLabelB.textContent = '② ТЭЭВЭРЛЭХ';
+            movingGoodsB.style.transition = 'left 3.5s ease-in-out';
+            movingGoodsB.style.left = '300px';
+
+            setTimeout(() => {
+                // Алхам 3: Б агуулахад суурин уншигч бараа уншина
+                rfConeBb.style.opacity = '1';
+                stepLabelB.textContent = '③ ХҮЛЭЭН АВАХ';
+
+                setTimeout(() => {
+                    movingGoodsB.style.opacity = '0';
+                    setTimeout(transportCycleB, 500);
+                }, 3000);
+            }, 3500);
+        }, 3000);
+    }
+    setTimeout(transportCycleB, 1500);
+</script>
+</body>
+</html>
